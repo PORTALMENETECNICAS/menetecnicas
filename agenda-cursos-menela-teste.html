@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendário de Cursos e Workshops em Lojas Menela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rosa: #FFB3C7;
+  --rosa-claro: #FFD0DC;
+  --papel: #FFF6F8;
+  --amora: #4A1228;
+  --amora-suave: #7A3552;
+  --carmim: #C8173F;
+  --carmim-texto: #FFE4EA;
+  --linha: rgba(74, 18, 40, .16);
+  --display: "Josefin Sans", "Century Gothic", "Avenir Next", sans-serif;
+  --corpo: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--papel); color: var(--amora); font-family: var(--corpo); font-size: 16px; line-height: 1.45; min-height: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--amora); outline-offset: 2px; }
+
+/* faixa de abertura */
+.capa {
+  background:
+    linear-gradient(118deg, transparent 0 58%, rgba(255,255,255,.18) 58% 70%, transparent 70%),
+    linear-gradient(118deg, transparent 0 82%, rgba(255,255,255,.12) 82% 90%, transparent 90%),
+    var(--rosa);
+  padding: 48px 32px 84px; text-align: center;
+}
+.capa-nome { font-family: var(--display); font-weight: 300; font-size: clamp(44px, 8vw, 84px); letter-spacing: .18em; line-height: 1; color: #fff; padding-left: .18em; }
+.capa-sub { display: inline-flex; align-items: center; gap: 14px; margin-top: 14px; font-family: var(--display); font-size: 14px; letter-spacing: .36em; text-transform: uppercase; }
+.capa-sub::before, .capa-sub::after { content: ""; width: 36px; height: 1px; background: currentColor; }
+.capa-nota { margin: 14px auto 0; max-width: 520px; font-size: 14px; color: var(--amora-suave); }
+
+/* fita de meses */
+.fita-fora { max-width: 1240px; margin: -44px auto 0; padding: 0 32px; }
+.fita { display: flex; gap: 8px; overflow-x: auto; padding: 12px; background: #fff; border-radius: 20px; box-shadow: 0 10px 30px rgba(74, 18, 40, .12); scroll-snap-type: x proximity; scrollbar-width: thin; }
+.mes-pilula { flex: 1 0 76px; scroll-snap-align: center; position: relative; border: 0; border-radius: 12px; background: transparent; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: background-color .15s ease, transform .14s var(--ease-out); }
+.mes-pilula b { font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; line-height: 1; padding-left: .16em; }
+.mes-pilula small { font-size: 11px; color: var(--amora-suave); font-variant-numeric: tabular-nums; }
+.mes-pilula i { font-style: normal; margin-top: 4px; min-width: 20px; height: 20px; padding: 1px 6px 0; border-radius: 999px; background: var(--rosa-claro); color: var(--carmim); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.mes-pilula.vazio { opacity: .55; }
+.mes-pilula.vazio i { background: transparent; color: var(--amora-suave); font-weight: 400; }
+.mes-pilula:active { transform: scale(.96); }
+@media (hover: hover) and (pointer: fine) { .mes-pilula:hover { background: var(--papel); opacity: 1; } }
+.mes-pilula[aria-pressed="true"] { background: var(--amora); color: #fff; opacity: 1; }
+.mes-pilula[aria-pressed="true"] small { color: var(--rosa-claro); }
+.mes-pilula[aria-pressed="true"] i { background: var(--carmim); color: #fff; }
+
+/* corpo */
+.pagina { max-width: 1240px; margin: 0 auto; padding: 40px 32px 72px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 40px; align-items: start; }
+.lado { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 20px; }
+.mini { background: var(--rosa-claro); border-radius: 18px; padding: 20px 18px 18px; }
+.mini h2 { margin: 0 0 14px; font-family: var(--display); font-weight: 400; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; text-align: center; }
+.mini-semana, .mini-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; justify-items: center; }
+.mini-semana span { font-family: var(--display); font-size: 11px; letter-spacing: .08em; color: var(--amora-suave); }
+.mini-grade { margin-top: 8px; }
+.d { width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent; padding: 2px 0 0; font-family: var(--display); font-size: 14px; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; color: var(--amora); }
+div.d { cursor: default; }
+.d.hoje { box-shadow: inset 0 0 0 1.5px var(--amora); }
+button.d { background: var(--carmim); color: #fff; font-weight: 600; transition: transform .14s var(--ease-out), box-shadow .15s ease; }
+button.d:active { transform: scale(.92); }
+button.d.concluido { background: var(--amora-suave); }
+button.d.construcao { background: #fff; color: var(--carmim); box-shadow: inset 0 0 0 1.5px var(--rosa); outline: 0; border: 1.5px dashed var(--carmim); box-shadow: none; }
+button.d[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--amora); }
+.legenda { margin: 14px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 12px; color: var(--amora-suave); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; }
+.legenda .l-acao::before { background: var(--carmim); }
+.legenda .l-cons::before { background: #fff; border: 1.5px dashed var(--carmim); }
+.legenda .l-conc::before { background: var(--amora-suave); }
+.legenda .l-hoje::before { box-shadow: inset 0 0 0 1.5px var(--amora); }
+.aviso { font-size: 13px; color: var(--amora-suave); border-left: 2px solid var(--rosa); padding: 2px 0 2px 14px; }
+.aviso b { display: block; color: var(--amora); font-weight: 600; margin-bottom: 2px; }
+
+/* cabeçalho do mês */
+.mes-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--linha); margin-bottom: 28px; }
+.mes-topo h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(34px, 5vw, 56px); letter-spacing: .06em; text-transform: uppercase; line-height: .95; }
+.mes-topo h1 span { font-weight: 600; color: var(--carmim); }
+.mes-info { display: flex; align-items: center; gap: 16px; font-size: 15px; }
+.mes-info b { font-weight: 700; }
+.limpar { background: none; border: 0; padding: 12px 0; margin: -12px 0; font-size: 14px; font-weight: 600; color: var(--carmim); text-decoration: underline; text-underline-offset: 3px; }
+
+/* cartões */
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+.cartao { background: #fff; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 0 var(--rosa-claro), 0 14px 32px rgba(74, 18, 40, .07); }
+.cartao-data { background: var(--carmim); color: #fff; padding: 18px 22px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.cartao-data em { font-style: normal; display: inline-block; margin-bottom: 6px; padding: 3px 10px 2px; border-radius: 999px; background: rgba(255,255,255,.2); color: #fff; font-family: var(--corpo); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: none; }
+.cartao.concluido .cartao-data { background: var(--amora-suave); }
+.cartao.concluido h3, .cartao.concluido .loja { color: var(--amora-suave); }
+.cartao.construcao { background: rgba(255,255,255,.6); box-shadow: none; outline: 1.5px dashed var(--rosa); outline-offset: -1.5px; }
+.cartao.construcao .cartao-data { background: var(--rosa-claro); color: var(--carmim); border-bottom: 1.5px dashed var(--rosa); }
+.cartao.construcao .cartao-data span { color: var(--amora-suave); }
+.cartao.construcao .cartao-data em { background: #fff; color: var(--carmim); }
+.cartao.construcao h3 { font-weight: 600; color: var(--amora-suave); }
+.cartao.construcao .loja { color: #D9627F; }
+.cartao.construcao .dados dd { color: var(--amora-suave); }
+.cartao-data b { font-family: var(--display); font-weight: 300; font-size: 52px; line-height: .8; letter-spacing: .02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cartao-data span { font-family: var(--display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; text-align: right; line-height: 1.5; color: var(--carmim-texto); }
+.cartao-corpo { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+.selo { align-self: flex-start; margin-bottom: 10px; padding: 3px 10px 2px; border-radius: 999px; background: var(--rosa-claro); color: var(--carmim); font-size: 12px; font-weight: 600; }
+.cartao h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.loja { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--carmim); overflow-wrap: anywhere; }
+.frase { margin: 12px 0 0; font-size: 14.5px; font-style: italic; color: var(--amora-suave); line-height: 1.55; }
+.dados { margin: auto 0 0; padding-top: 16px; display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 0 10px; font-size: 14.5px; }
+.dados dt, .dados dd { border-top: 1px solid var(--linha); padding: 8px 0; }
+.dados dt { font-family: var(--display); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--amora-suave); padding-top: 12px; }
+.dados dd { margin: 0; overflow-wrap: anywhere; }
+.frase + .dados { margin-top: 16px; padding-top: 0; }
+.nada { grid-column: 1 / -1; background: #fff; border-radius: 18px; padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; font-size: 16px; }
+.botao { min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: var(--carmim); color: #fff; font-weight: 600; font-size: 14px; transition: transform .14s var(--ease-out); }
+.botao:active { transform: scale(.97); }
+
+@media (max-width: 980px) {
+  .pagina { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .lado { position: static; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  .mini { flex: 0 0 300px; }
+  .aviso { flex: 1 1 220px; }
+}
+@media (max-width: 640px) {
+  .capa { padding: 36px 16px 72px; }
+  .capa-sub { font-size: 11.5px; letter-spacing: .2em; gap: 10px; }
+  .capa-sub::before, .capa-sub::after { width: 18px; }
+  .fita-fora, .pagina { padding-left: 16px; padding-right: 16px; }
+  .pagina { padding-top: 28px; padding-bottom: 48px; }
+  .mini { flex: 1 1 100%; }
+  .cartoes { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="capa">
+  <div class="capa-nome">MENELA</div>
+  <div class="capa-sub">Cursos e Workshops em Lojas</div>
+  <p class="capa-nota" id="nota"></p>
+  <p class="capa-nota" id="sync" role="status" aria-live="polite">Conectando à fonte de dados…</p>
+</header>
+
+<div class="fita-fora"><nav class="fita" id="fita" aria-label="Meses"></nav></div>
+
+<div class="pagina">
+  <aside class="lado">
+    <div class="mini">
+      <h2 id="mini-titulo"></h2>
+      <div class="mini-semana" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+      <div class="mini-grade" id="grade"></div>
+      <p class="legenda"><span class="l-acao">Confirmado</span><span class="l-cons">Em construção</span><span class="l-conc">Concluído</span><span class="l-hoje">Hoje</span></p>
+    </div>
+    <div class="aviso" id="aviso" hidden></div>
+  </aside>
+
+  <main>
+    <div class="mes-topo">
+      <h1 id="titulo"></h1>
+      <div class="mes-info"><span id="total"></span><button class="limpar" id="limpar" type="button" hidden>Ver o mês inteiro</button></div>
+    </div>
+    <div class="cartoes" id="cartoes"></div>
+  </main>
+</div>
+
+<script>
+/* ---------- frases por tema ---------- */
+const FRASES = {
+  henna: "Aperfeiçoe sua técnica com métodos precisos para criar fios naturais, sobrancelhas simétricas e resultados profissionais com segurança e excelência.",
+  henna1: "Inicie sua técnica com métodos precisos para criar fios naturais, sobrancelhas simétricas e resultados profissionais com segurança e excelência.",
+  tintura: "Domine técnicas que unem precisão, segurança e controle para alcançar uma coloração uniforme, valorizar os fios e proporcionar resultados mais naturais, definidos e profissionais.",
+  micro: "Aperfeiçoe sua técnica e mergulhe na arte da micropigmentação de sobrancelhas: métodos precisos para criar fios naturais, sobrancelhas definidas e resultados profissionais com segurança e excelência.",
+  aplique: "Demonstração ao vivo na loja: conheça os produtos Menela, veja a aplicação na prática e tire suas dúvidas com a Menetécnica."
+};
+
+/* ---------- eventos (aba Solicitações, sem cancelados e sem a linha de teste) ---------- */
+let EVENTOS = [
+  { id: "CUR-2026-0055", status: "concluido", tema: "Workshop Henna", frase: "henna", loja: "Lojas Santa Lucia", cidade: "Natal, RN", datas: ["2026-11-09"], tecnica: "Eneide Carneiro", endereco: "R. Leonel Leite, 1392 - Alecrim, Natal - RN" },
+  { id: "CUR-2026-0066", status: "concluido", tema: "Workshop Henna", frase: "henna", loja: "Difafa Cosméticos", cidade: "Fernandópolis, SP", datas: ["2026-11-09"], tecnica: "Ana Rafaela Souza", endereco: "Rua São Paulo, 1960 - Centro, Fernandópolis - SP" },
+  { id: "CUR-2026-0065", status: "concluido", tema: "Curso Henna Módulo 1: Intermediário", frase: "henna1", loja: "Ikesaki Praça da Liberdade", cidade: "São Paulo, SP", datas: ["2026-11-09", "2026-11-10"], tecnica: "Sandra", endereco: "Av. da Liberdade, 146 - Liberdade, São Paulo - SP" },
+  { id: "CUR-2026-0063", status: "concluido", tema: "Curso Henna Módulo 1: Intermediário", frase: "henna1", loja: "Danny Cosméticos Araraquara", cidade: "Araraquara, SP", datas: ["2026-11-16", "2026-11-17"], tecnica: "Maria Meardi", endereco: "Rua Nove de Julho, 899 - Centro, Araraquara - SP" },
+  { id: "CUR-2026-0069", status: "confirmado", tema: "Ação Compre e Aplique", frase: "aplique", loja: "Unika Cosméticos", cidade: "São Paulo (Zona Leste), SP", datas: ["2026-11-28"], tecnica: "Evellyn Jinkings", endereco: "Av. Nordestina, 6870 - Jardim Aurora (Zona Leste), São Paulo - SP" },
+  { id: "CUR-2026-0056", status: "confirmado", tema: "Curso Tintura: Módulo Intermediário", frase: "tintura", loja: "Márcia", cidade: "João Pessoa, PB", datas: ["2026-11-30"], tecnica: "@kennyasilva.designer", endereco: "Centro, João Pessoa - PB (CEP 58010-360)" },
+  { id: "CUR-2026-0061", status: "confirmado", tema: "Workshop Henna", frase: "henna", loja: "Studio Cosméticos", cidade: "Feira de Santana, BA", datas: ["2026-11-30"], tecnica: "@lailavitoria.designer", endereco: "R. Carlos Gomes, 64 - Centro, Feira de Santana - BA" },
+  { id: "CUR-2026-0058", status: "confirmado", tema: "Curso Henna Módulo 2", frase: "henna", loja: "Madames Beauty", cidade: "Porto Alegre, RS", datas: ["2026-12-07"], tecnica: "Patrícia", endereco: "Rua Tenente (endereço incompleto na planilha), Porto Alegre - RS (CEP 90450-040)" },
+  { id: "CUR-2026-0062", status: "confirmado", tema: "Ação Compre e Aplique", frase: "aplique", loja: "Gel Cosméticos", cidade: "Guarujá, SP", datas: ["2026-12-07"], tecnica: "Millena Araujo", endereco: "Av. Marcos Antônio Oggiano, 491, Guarujá - SP", selo: "Data a confirmar com a loja" },
+  { id: "CUR-2026-0067", status: "confirmado", tema: "Workshop Micropigmentação Fio a Fio", frase: "micro", loja: "L F de Alencar", cidade: "Catolé do Rocha, PB", datas: ["2026-12-14"], tecnica: "@joycealencarpmu", endereco: "Pç. Jerônimo Rosado, Catolé do Rocha - PB" },
+  { id: "CUR-2026-0068", status: "confirmado", tema: "Curso Henna Módulo 1: Intermediário", frase: "henna1", loja: "Perfumaria Hiromi", cidade: "São Bernardo do Campo, SP", datas: ["2027-04-26"], tecnica: "@brendaazevedo.beauty", endereco: "Rua Marechal Deodoro, 1728, São Bernardo do Campo - SP" }
+];
+let SEM_DATA = ["Workshop Henna · Akai Cosméticos São Vicente (Praça Barão do Rio Branco, 82 - Centro, São Vicente - SP)"];
+let AGUARD = [];
+const HORARIO = "A confirmar";
+let GERADO = "27/11/2026 às 15h55";
+const ROTULO = { confirmado: "Confirmado", construcao: "Em construção", concluido: "Concluído" };
+const PESO = { confirmado: 3, construcao: 2, concluido: 1 };
+
+/* ---------- estado da página ---------- */
+const pad = n => String(n).padStart(2, "0");
+const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const INICIO = { a: 2026, m: 9 }, FIM = { a: 2027, m: 11 };
+const idx = (a, m) => a * 12 + m;
+const agora = new Date();
+const HOJE = agora.getFullYear() + "-" + pad(agora.getMonth() + 1) + "-" + pad(agora.getDate());
+const hojeNoPeriodo = idx(agora.getFullYear(), agora.getMonth()) >= idx(INICIO.a, INICIO.m) && idx(agora.getFullYear(), agora.getMonth()) <= idx(FIM.a, FIM.m);
+let ano = hojeNoPeriodo ? agora.getFullYear() : INICIO.a, mes = hojeNoPeriodo ? agora.getMonth() : INICIO.m, diaSel = null;
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const chaveDe = (a, m) => a + "-" + pad(m + 1);
+const noMes = chave => EVENTOS.filter(e => e.datas.some(d => d.startsWith(chave)));
+const esperaNoMes = chave => AGUARD.filter(e => e.previsao === chave);
+const diaSemana = iso => SEMANA[new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8)).getDay()];
+function dataPorExtenso(e) {
+  const d = e.datas.map(x => +x.slice(8));
+  const dias = d.length > 1 ? d.slice(0, -1).join(", ") + " e " + d[d.length - 1] : String(d[0]);
+  return dias + " de " + MESES[+e.datas[0].slice(5, 7) - 1].toLowerCase() + " de " + e.datas[0].slice(0, 4);
+}
+
+function cartao(e) {
+  const fim = e.datas[e.datas.length - 1];
+  const c = el("article", "cartao " + e.status);
+  const topo = el("div", "cartao-data");
+  topo.appendChild(el("b", null, e.datas.map(d => d.slice(8)).join("·")));
+  const lado = el("span");
+  lado.appendChild(el("em", null, ROTULO[e.status])); lado.appendChild(el("br"));
+  lado.appendChild(document.createTextNode(e.datas.length > 1 ? diaSemana(e.datas[0]) + " e " + diaSemana(fim) : diaSemana(e.datas[0])));
+  lado.appendChild(el("br"));
+  lado.appendChild(document.createTextNode(MESES[+e.datas[0].slice(5, 7) - 1] + " " + e.datas[0].slice(0, 4)));
+  topo.appendChild(lado); c.appendChild(topo);
+  const corpo = el("div", "cartao-corpo");
+  if (e.selo) corpo.appendChild(el("span", "selo", e.selo));
+  corpo.appendChild(el("h3", null, e.tema));
+  corpo.appendChild(el("div", "loja", e.loja));
+  
+  const dl = el("dl", "dados");
+  const linha = (t, v) => { dl.appendChild(el("dt", null, t)); dl.appendChild(el("dd", null, v)); };
+  linha("Data", dataPorExtenso(e));
+  
+  linha("Técnica", e.tecnica || "A definir");
+  linha("Endereço", e.endereco || "A confirmar");
+  if (e.obs) linha("Obs.", e.obs);
+  corpo.appendChild(dl); c.appendChild(corpo);
+  return c;
+}
+
+function cartaoEspera(e) {
+  const c = el("article", "cartao construcao");
+  const topo = el("div", "cartao-data");
+  const b = el("b", null, "Sem data"); b.style.fontSize = "30px"; b.style.lineHeight = "1"; b.style.textTransform = "uppercase"; b.style.letterSpacing = ".08em";
+  topo.appendChild(b);
+  const lado = el("span");
+  lado.appendChild(el("em", null, "Aguardando data")); lado.appendChild(el("br"));
+  lado.appendChild(document.createTextNode(e.previsaoTexto ? "previsão " + e.previsaoTexto : "a definir"));
+  topo.appendChild(lado); c.appendChild(topo);
+  const corpo = el("div", "cartao-corpo");
+  corpo.appendChild(el("span", "selo", "Aguardando data correta"));
+  corpo.appendChild(el("h3", null, e.tema));
+  corpo.appendChild(el("div", "loja", e.loja));
+  const dl = el("dl", "dados");
+  const linha = (t, v) => { dl.appendChild(el("dt", null, t)); dl.appendChild(el("dd", null, v)); };
+  linha("Data", "Aguardando data correta" + (e.previsaoTexto ? " (previsão: " + e.previsaoTexto + ")" : ""));
+  linha("Técnica", e.tecnica || "A definir");
+  linha("Endereço", e.endereco || "A confirmar");
+  if (e.obs) linha("Obs.", e.obs);
+  corpo.appendChild(dl); c.appendChild(corpo);
+  return c;
+}
+
+function ir(a, m) { ano = a; mes = m; diaSel = null; desenhar(); }
+
+function desenhar() {
+  const chave = chaveDe(ano, mes), doMes = noMes(chave);
+  const diasCom = new Map();
+  for (const e of doMes) for (const d of e.datas) if (d.startsWith(chave) && (PESO[diasCom.get(d)] || 0) < PESO[e.status]) diasCom.set(d, e.status);
+  if (diaSel && !diasCom.has(diaSel)) diaSel = null;
+
+  /* fita de meses */
+  const fita = $("fita"); fita.textContent = "";
+  let ativa = null;
+  for (let i = idx(INICIO.a, INICIO.m); i <= idx(FIM.a, FIM.m); i++) {
+    const a = Math.floor(i / 12), m = i % 12, n = noMes(chaveDe(a, m)).length + esperaNoMes(chaveDe(a, m)).length;
+    const p = el("button", "mes-pilula" + (n ? "" : " vazio")); p.type = "button";
+    p.setAttribute("aria-pressed", String(a === ano && m === mes));
+    p.setAttribute("aria-label", MESES[m] + " de " + a + ", " + n + (n === 1 ? " ação" : " ações"));
+    p.appendChild(el("b", null, MESES[m].slice(0, 3))); p.appendChild(el("small", null, String(a)));
+    p.appendChild(el("i", null, n ? String(n) : "–"));
+    p.addEventListener("click", () => ir(a, m));
+    if (a === ano && m === mes) ativa = p;
+    fita.appendChild(p);
+  }
+  if (ativa) fita.scrollLeft = ativa.offsetLeft - fita.offsetLeft - (fita.clientWidth - ativa.offsetWidth) / 2;
+
+  /* mini calendário */
+  $("mini-titulo").textContent = MESES[mes] + " " + ano;
+  const grade = $("grade"); grade.textContent = "";
+  const inicio = new Date(ano, mes, 1).getDay(), dias = new Date(ano, mes + 1, 0).getDate();
+  for (let i = 0; i < inicio; i++) grade.appendChild(el("div", "d"));
+  for (let d = 1; d <= dias; d++) {
+    const iso = chave + "-" + pad(d), tem = diasCom.has(iso);
+    const c = el(tem ? "button" : "div", "d" + (iso === HOJE ? " hoje" : "") + (tem ? " " + diasCom.get(iso) : ""), String(d));
+    if (tem) {
+      c.type = "button"; c.setAttribute("aria-pressed", String(diaSel === iso));
+      c.setAttribute("aria-label", d + " de " + MESES[mes] + ", ver ações do dia");
+      c.addEventListener("click", () => { diaSel = diaSel === iso ? null : iso; desenhar(); });
+    }
+    grade.appendChild(c);
+  }
+
+  /* cabeçalho e cartões */
+  const h1 = $("titulo"); h1.textContent = (diaSel ? +diaSel.slice(8) + " de " : "") + MESES[mes] + " "; h1.appendChild(el("span", null, String(ano)));
+  const lista = diaSel ? doMes.filter(e => e.datas.includes(diaSel)) : doMes;
+  const espera = diaSel ? [] : esperaNoMes(chave);
+  const qtd = lista.length + espera.length;
+  const total = $("total"); total.textContent = "";
+  total.appendChild(el("b", null, String(qtd)));
+  total.appendChild(document.createTextNode(qtd === 1 ? " ação em loja" : " ações em lojas"));
+  $("limpar").hidden = !diaSel;
+
+  const cartoes = $("cartoes"); cartoes.textContent = "";
+  for (const e of lista) cartoes.appendChild(cartao(e));
+  for (const e of espera) cartoes.appendChild(cartaoEspera(e));
+  if (!qtd) {
+    const nada = el("div", "nada"); nada.appendChild(el("span", null, "Nenhum curso ou workshop agendado neste mês."));
+    const prox = EVENTOS.find(e => e.datas[0] > chave + "-31") || [...EVENTOS].reverse().find(e => e.datas[0] < chave + "-01");
+    if (prox) {
+      const a = +prox.datas[0].slice(0, 4), m = +prox.datas[0].slice(5, 7) - 1;
+      const b = el("button", "botao", "Ir para " + MESES[m] + " de " + a); b.type = "button";
+      b.addEventListener("click", () => ir(a, m));
+      nada.appendChild(b);
+    }
+    cartoes.appendChild(nada);
+  }
+}
+$("limpar").addEventListener("click", () => { diaSel = null; desenhar(); });
+function aplicar(d) {
+  EVENTOS = d.eventos.slice().sort((x, y) => x.datas[0].localeCompare(y.datas[0]));
+  SEM_DATA = d.semData || []; GERADO = d.geradoEm;
+  AGUARD = (Array.isArray(d.aguardando) ? d.aguardando : []).filter(e => e && typeof e.tema === "string" && typeof e.loja === "string" && /^\d{4}-\d{2}$/.test(e.previsao || ""));
+  $("nota").textContent = "Agenda de outubro de 2026 a dezembro de 2027. Data informada pela fonte: " + GERADO + ".";
+  const aviso = $("aviso"); aviso.textContent = ""; aviso.hidden = !SEM_DATA.length;
+  if (SEM_DATA.length) { aviso.appendChild(el("b", null, "Aguardando data")); aviso.appendChild(document.createTextNode(SEM_DATA.join("; ") + ".")); }
+  desenhar();
+}
+function valido(d) {
+  return d && typeof d.geradoEm === "string" && Array.isArray(d.eventos) && d.eventos.every(e => e && typeof e.id === "string" && typeof e.tema === "string" && typeof e.loja === "string" && typeof e.cidade === "string" && ROTULO[e.status] && Array.isArray(e.datas) && e.datas.length && e.datas.every(x => /^\d{4}-\d{2}-\d{2}$/.test(x)));
+}
+let ultimo = "", db = null, canal = null, live = false, temBanco = false, emConsulta = false, repetir = false;
+const statusSync = msg => { $("sync").textContent = msg; };
+async function buscarJSON() {
+  try {
+    const r = await fetch("eventos.json", { cache: "no-store" });
+    if (!r.ok) throw new Error(String(r.status));
+    const d = await r.json();
+    if (!valido(d)) throw new Error("formato");
+    if (temBanco) return;
+    const txt = JSON.stringify(d);
+    if (txt !== ultimo) { ultimo = txt; aplicar(d); }
+    statusSync("Fonte alternativa: eventos.json · consulta a cada 30 segundos; depende da publicação na origem.");
+  } catch (e) { if (!temBanco) statusSync("Sem conexão com a fonte atual. Exibindo a última cópia disponível (pode estar desatualizada)."); }
+}
+async function buscar() {
+  if (emConsulta) { repetir = true; return; }
+  emConsulta = true;
+  try {
+    if (db) {
+      const {data, error} = await db.from("menela_course_calendar_test").select("payload").eq("id",1).maybeSingle();
+      if (error) throw error;
+      if (!data || !valido(data.payload)) throw new Error("Fonte ainda não configurada ou inválida");
+      temBanco = true;
+      const txt = JSON.stringify(data.payload);
+      if (txt !== ultimo) { ultimo = txt; aplicar(data.payload); }
+      statusSync(live ? "Realtime conectado · dados recebidos do Supabase (dependem da atualização da origem)." : "Supabase conectado · atualização de segurança a cada 30 segundos.");
+    } else await buscarJSON();
+  } catch (e) {
+    if (temBanco) statusSync("Conexão com Supabase interrompida. Exibindo a última atualização recebida.");
+    else await buscarJSON();
+  } finally {
+    emConsulta = false;
+    if (repetir) { repetir = false; buscar(); }
+  }
+}
+async function conectar() {
+  try {
+    if (window.parent === window || typeof window.parent.menelaAgendaToken !== "function") return buscar();
+    const token = await window.parent.menelaAgendaToken();
+    if (!token) return buscar();
+    const {createClient} = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    db = createClient("https://ghohswbdqenviduefcll.supabase.co", "sb_publishable_hYtgJgRelzH6JIffkh8puA_nbiGbkcF", {accessToken: async () => await window.parent.menelaAgendaToken()});
+    canal = db.channel("menela-course-calendar-test")
+      .on("postgres_changes", {event:"*", schema:"public", table:"menela_course_calendar_test"}, () => buscar())
+      .subscribe(state => { live = state === "SUBSCRIBED"; buscar(); });
+    await buscar();
+  } catch (e) { await buscar(); }
+}
+aplicar({ geradoEm: GERADO, eventos: EVENTOS, semData: SEM_DATA });
+conectar();
+setInterval(() => { if (!document.hidden) buscar(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) buscar(); });
+window.addEventListener("pagehide", () => { if (db && canal) db.removeChannel(canal); });
+</script>
+</body></html>
